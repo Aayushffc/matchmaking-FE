@@ -14,7 +14,7 @@ import {
   Upload,
 } from "lucide-react";
 import { usePlatform } from "@/components/providers/platform-provider";
-import { MemberAvatar } from "@/components/ui/avatar";
+import { MemberAvatar, MemberCoverImage } from "@/components/ui/avatar";
 import {
   Badge,
   IntroductionStatusBadge,
@@ -144,57 +144,59 @@ export function MemberDetailDrawer({
       subtitle={`${member.memberCode} · ${member.age} · ${member.city} · ${member.occupation}`}
     >
       <div className="space-y-5">
-        {/* Scannable Decision Anchors */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-          <div className="flex items-center gap-3">
-            <MemberAvatar
-              name={member.fullName}
-              photos={member.photos}
-              size="lg"
-            />
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <TierBadge tier={member.tier} />
-                <MemberStatusBadge status={member.status} />
-              </div>
+        {/* Scannable Decision Anchors with Large Portrait */}
+        <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50/70">
+          <div className="relative h-56 w-full bg-slate-100 border-b border-slate-200">
+            <MemberCoverImage name={member.fullName} photos={member.photos} />
+            <div className="absolute top-3 left-3 flex items-center gap-1.5">
+              <MemberStatusBadge status={member.status} />
+              <TierBadge tier={member.tier} />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <div className="space-y-0.5">
+              <p className="text-sm font-semibold text-slate-900">
+                {member.fullName} &middot; {member.age}
+              </p>
               <p className="text-xs text-slate-500">
                 {member.email} {member.phone ? `· ${member.phone}` : ""}
               </p>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2">
-            <select
-              aria-label="Update member status"
-              value={member.status}
-              onChange={(e) =>
-                updateMember(member.id, {
-                  status: e.target.value as MemberStatus,
-                })
-              }
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
-            >
-              <option value="available">Available</option>
-              <option value="active">Active</option>
-              <option value="paused">Paused</option>
-              <option value="matched">Matched</option>
-              <option value="inactive">Inactive</option>
-            </select>
-            <select
-              aria-label="Update member tier"
-              value={member.tier}
-              onChange={(e) =>
-                updateMember(member.id, {
-                  tier: e.target.value as MatchmakingTier,
-                })
-              }
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
-            >
-              <option value="bespoke">Bespoke</option>
-              <option value="premier">Premier</option>
-              <option value="signature">Signature</option>
-              <option value="essential">Essential</option>
-            </select>
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="Update member status"
+                value={member.status}
+                onChange={(e) =>
+                  updateMember(member.id, {
+                    status: e.target.value as MemberStatus,
+                  })
+                }
+                className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
+              >
+                <option value="available">Available</option>
+                <option value="active">Active</option>
+                <option value="paused">Paused</option>
+                <option value="matched">Matched</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              <select
+                aria-label="Update member tier"
+                value={member.tier}
+                onChange={(e) =>
+                  updateMember(member.id, {
+                    tier: e.target.value as MatchmakingTier,
+                  })
+                }
+                className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
+              >
+                <option value="bespoke">Bespoke</option>
+                <option value="premier">Premier</option>
+                <option value="signature">Signature</option>
+                <option value="essential">Essential</option>
+              </select>
+            </div>
           </div>
         </div>
 

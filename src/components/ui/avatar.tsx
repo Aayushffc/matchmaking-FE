@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 import { cn, getInitials } from "@/lib/utils";
 import type { MemberPhoto } from "@/types/domain";
 
@@ -30,7 +31,7 @@ export function MemberAvatar({
         src={primaryPhoto.url}
         alt={name}
         className={cn(
-          "rounded-full object-cover border border-slate-200 shrink-0",
+          "rounded-full object-cover object-top border border-slate-200 shrink-0",
           sizeClass,
           className,
         )}
@@ -48,6 +49,44 @@ export function MemberAvatar({
       )}
     >
       {getInitials(name)}
+    </div>
+  );
+}
+
+export function MemberCoverImage({
+  name,
+  photos,
+  className,
+}: {
+  name: string;
+  photos?: MemberPhoto[];
+  className?: string;
+}) {
+  const primaryPhoto = photos?.find((p) => p.isPrimary) ?? photos?.[0];
+
+  if (primaryPhoto?.url) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={primaryPhoto.url}
+        alt={name}
+        className={cn("h-full w-full object-cover object-top", className)}
+      />
+    );
+  }
+
+  return (
+    <div
+      aria-label={name}
+      className={cn(
+        "flex h-full w-full flex-col items-center justify-center bg-slate-100 text-slate-400",
+        className,
+      )}
+    >
+      <User className="h-8 w-8 stroke-[1.5]" />
+      <span className="mt-1.5 text-xs font-medium text-slate-500">
+        {getInitials(name)}
+      </span>
     </div>
   );
 }

@@ -3,76 +3,50 @@
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-  ArrowUpDown,
-  Search,
-  Sparkles,
-  UserPlus,
-  Users,
-} from "lucide-react";
+import { MapPin, Search, Sparkles, UserPlus, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { MemberDetailDrawer } from "@/components/members/member-detail-drawer";
 import { usePlatform } from "@/components/providers/platform-provider";
-import { MemberAvatar } from "@/components/ui/avatar";
-import {
-  IntroductionStatusBadge,
-  MemberStatusBadge,
-  TierBadge,
-} from "@/components/ui/badge";
+import { MemberCoverImage } from "@/components/ui/avatar";
+import { MemberStatusBadge, TierBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageTransition } from "@/components/ui/motion";
+import {
+  PageTransition,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/ui/motion";
 import { filterMembers } from "@/services/members.service";
 import type { MatchmakingTier, MemberStatus } from "@/types/domain";
 
-type SortKey = "name" | "tier" | "status" | "age";
-
 function MembersDirectoryWorkspace() {
   const searchParams = useSearchParams();
-  const initialStatus = (searchParams.get("status") as MemberStatus | null) ?? "all";
+  const initialStatus =
+    (searchParams.get("status") as MemberStatus | null) ?? "all";
   const initialMemberId = searchParams.get("memberId");
 
-  const { members, introductions, isLoading } = usePlatform();
+  const { members, isLoading } = usePlatform();
   const [search, setSearch] = useState("");
   const [tier, setTier] = useState<MatchmakingTier | "all">("all");
   const [status, setStatus] = useState<MemberStatus | "all">(initialStatus);
-  const [sortKey, setSortKey] = useState<SortKey>("name");
-  const [sortAsc, setSortAsc] = useState(true);
   const [drawerMemberId, setDrawerMemberId] = useState<string | null>(
     initialMemberId,
   );
 
-  const filtered = useMemo(() => {
-    const list = filterMembers(members, { search, tier, status });
-    return [...list].sort((a, b) => {
-      let cmp = 0;
-      if (sortKey === "name") cmp = a.fullName.localeCompare(b.fullName);
-      if (sortKey === "tier") cmp = a.tier.localeCompare(b.tier);
-      if (sortKey === "status") cmp = a.status.localeCompare(b.status);
-      if (sortKey === "age") cmp = a.age - b.age;
-      return sortAsc ? cmp : -cmp;
-    });
-  }, [members, search, tier, status, sortKey, sortAsc]);
+  const filtered = useMemo(
+    () => filterMembers(members, { search, tier, status }),
+    [members, search, tier, status],
+  );
 
-  const activeMember =
-    members.find((m) => m.id === drawerMemberId) ?? null;
-
-  function toggleSort(key: SortKey) {
-    if (sortKey === key) {
-      setSortAsc((prev) => !prev);
-    } else {
-      setSortKey(key);
-      setSortAsc(true);
-    }
-  }
+  const activeMember = members.find((m) => m.id === drawerMemberId) ?? null;
 
   return (
     <PageTransition className="space-y-5">
       <PageHeader
         eyebrow="Directory"
         title="Members"
-        description="Filterable member table with slide-over dossier inspection, private photos, and match review."
+        description="Browse member profiles, review preferences, and inspect candidate compatibility."
         actions={
           <Link href="/members/new">
             <Button>
@@ -83,7 +57,7 @@ function MembersDirectoryWorkspace() {
         }
       />
 
-      {/* Compact Filter Bar + Saved Filters */}
+      {/* Compact Filter Bar */}
       <Card className="p-3.5 space-y-3">
         <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
           <div className="relative md:col-span-6">
@@ -133,12 +107,10 @@ function MembersDirectoryWorkspace() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-slate-400 mr-1">Quick views:</span>
             <button
               type="button"
               onClick={() => {
-                setStatus("available");
-                setTier("all");
+                setStatus(status === "available" ? "all" : "available");
               }}
               className={`rounded-md border px-2.5 py-1 font-medium cursor-pointer transition-colors ${
                 status === "available"
@@ -148,21 +120,7 @@ function MembersDirectoryWorkspace() {
             >
               Available + Ready to Match
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStatus("all");
-                setTier("bespoke");
-              }}
-              className={`rounded-md border px-2.5 py-1 font-medium cursor-pointer transition-colors ${
-                tier === "bespoke"
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              Bespoke Tier
-            </button>
-            {(status !== "all" || tier !== "all" || search !== "") ? (
+            {status !== "all" || tier !== "all" || search !== "" ? (
               <button
                 type="button"
                 onClick={() => {
@@ -182,10 +140,10 @@ function MembersDirectoryWorkspace() {
         </div>
       </Card>
 
-      {/* Dense Sortable Table */}
+      {/* Portrait-First Member Cards */}
       {isLoading ? (
         <Card className="p-8 text-center text-sm text-slate-500">
-          Loading member directory...
+          Loading member profiles...
         </Card>
       ) : filtered.length === 0 ? (
         <EmptyState
@@ -212,132 +170,76 @@ function MembersDirectoryWorkspace() {
           }
         />
       ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("name")}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
-                    >
-                      Member
-                      <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
-                  <th className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("tier")}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
-                    >
-                      Tier
-                      <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
-                  <th className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("status")}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
-                    >
-                      Availability
-                      <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
-                  <th className="px-4 py-3">Active / Last Intro</th>
-                  <th className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("age")}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
-                    >
-                      Key Summary
-                      <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
-                {filtered.map((member) => {
-                  const latestIntro = introductions.find(
-                    (i) =>
-                      i.firstMemberId === member.id ||
-                      i.secondMemberId === member.id,
-                  );
+        <StaggerGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filtered.map((member) => (
+            <StaggerItem key={member.id}>
+              <Card
+                onClick={() => setDrawerMemberId(member.id)}
+                className="group cursor-pointer overflow-hidden transition-all duration-200 hover:border-slate-300 hover:shadow-sm flex flex-col h-full"
+              >
+                {/* Large Portrait Image Area */}
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100 border-b border-slate-200">
+                  <MemberCoverImage
+                    name={member.fullName}
+                    photos={member.photos}
+                    className="transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                  <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                    <MemberStatusBadge status={member.status} />
+                  </div>
+                  <div className="absolute top-2.5 right-2.5">
+                    <TierBadge tier={member.tier} />
+                  </div>
+                </div>
 
-                  return (
-                    <tr
-                      key={member.id}
-                      onClick={() => setDrawerMemberId(member.id)}
-                      className="cursor-pointer hover:bg-slate-50/80 transition-colors"
-                    >
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <MemberAvatar
-                            name={member.fullName}
-                            photos={member.photos}
-                            size="sm"
-                          />
-                          <div>
-                            <p className="font-medium text-slate-900">
-                              {member.fullName}
-                            </p>
-                            <p className="font-mono text-[11px] text-slate-400">
-                              {member.memberCode}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <TierBadge tier={member.tier} />
-                      </td>
-                      <td className="px-4 py-3">
-                        <MemberStatusBadge status={member.status} />
-                      </td>
-                      <td className="px-4 py-3">
-                        {latestIntro ? (
-                          <IntroductionStatusBadge status={latestIntro.status} />
-                        ) : (
-                          <span className="text-xs text-slate-400">
-                            No intros yet
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-xs text-slate-600">
-                        {member.age} &middot; {member.gender} &middot;{" "}
-                        {member.city} &middot; {member.occupation}
-                      </td>
-                      <td
-                        className="px-4 py-3 text-right"
-                        onClick={(e) => e.stopPropagation()}
+                {/* Concise Card Body */}
+                <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="truncate text-sm font-semibold text-slate-900">
+                        {member.fullName}
+                      </h3>
+                      <span className="shrink-0 text-xs font-medium text-slate-500 tabular-nums">
+                        {member.age}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-slate-600">
+                      {member.occupation}
+                    </p>
+                    <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+                      <MapPin className="h-3 w-3 shrink-0 text-slate-400" />
+                      <span className="truncate">{member.city}</span>
+                    </p>
+                  </div>
+
+                  <div
+                    className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span className="font-mono text-[11px] text-slate-400">
+                      {member.memberCode}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setDrawerMemberId(member.id)}
                       >
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setDrawerMemberId(member.id)}
-                          >
-                            View
-                          </Button>
-                          <Link href={`/recommendations?memberId=${member.id}`}>
-                            <Button variant="ghost" size="sm">
-                              <Sparkles className="h-3.5 w-3.5" />
-                              Matches
-                            </Button>
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+                        View
+                      </Button>
+                      <Link href={`/recommendations?memberId=${member.id}`}>
+                        <Button variant="ghost" size="sm">
+                          <Sparkles className="h-3.5 w-3.5" />
+                          Match
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </StaggerItem>
+          ))}
+        </StaggerGroup>
       )}
 
       <MemberDetailDrawer
@@ -354,7 +256,7 @@ export default function MembersPage() {
     <Suspense
       fallback={
         <div className="p-6 text-sm text-slate-500">
-          Loading member directory...
+          Loading member profiles...
         </div>
       }
     >
