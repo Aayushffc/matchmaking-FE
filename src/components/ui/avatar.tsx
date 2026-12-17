@@ -31,7 +31,7 @@ export function MemberAvatar({
         src={primaryPhoto.url}
         alt={name}
         className={cn(
-          "rounded-full object-cover object-top border border-slate-200 shrink-0",
+          "rounded-full object-cover object-[50%_20%] border border-slate-200 shrink-0",
           sizeClass,
           className,
         )}
@@ -70,7 +70,7 @@ export function MemberCoverImage({
       <img
         src={primaryPhoto.url}
         alt={name}
-        className={cn("h-full w-full object-cover object-top", className)}
+        className={cn("h-full w-full object-cover object-[50%_20%]", className)}
       />
     );
   }

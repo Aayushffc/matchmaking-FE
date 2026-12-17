@@ -144,58 +144,65 @@ export function MemberDetailDrawer({
       subtitle={`${member.memberCode} · ${member.age} · ${member.city} · ${member.occupation}`}
     >
       <div className="space-y-5">
-        {/* Scannable Decision Anchors with Large Portrait */}
+        {/* Scannable Decision Anchors with Full Portrait */}
         <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50/70">
-          <div className="relative h-56 w-full bg-slate-100 border-b border-slate-200">
-            <MemberCoverImage name={member.fullName} photos={member.photos} />
-            <div className="absolute top-3 left-3 flex items-center gap-1.5">
-              <MemberStatusBadge status={member.status} />
-              <TierBadge tier={member.tier} />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <div className="space-y-0.5">
-              <p className="text-sm font-semibold text-slate-900">
-                {member.fullName} &middot; {member.age}
-              </p>
-              <p className="text-xs text-slate-500">
-                {member.email} {member.phone ? `· ${member.phone}` : ""}
-              </p>
+          <div className="flex flex-col sm:flex-row">
+            <div className="relative aspect-[4/5] w-full sm:w-48 shrink-0 bg-slate-100 border-b sm:border-b-0 sm:border-r border-slate-200">
+              <MemberCoverImage name={member.fullName} photos={member.photos} />
             </div>
 
-            <div className="flex items-center gap-2">
-              <select
-                aria-label="Update member status"
-                value={member.status}
-                onChange={(e) =>
-                  updateMember(member.id, {
-                    status: e.target.value as MemberStatus,
-                  })
-                }
-                className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
-              >
-                <option value="available">Available</option>
-                <option value="active">Active</option>
-                <option value="paused">Paused</option>
-                <option value="matched">Matched</option>
-                <option value="inactive">Inactive</option>
-              </select>
-              <select
-                aria-label="Update member tier"
-                value={member.tier}
-                onChange={(e) =>
-                  updateMember(member.id, {
-                    tier: e.target.value as MatchmakingTier,
-                  })
-                }
-                className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
-              >
-                <option value="bespoke">Bespoke</option>
-                <option value="premier">Premier</option>
-                <option value="signature">Signature</option>
-                <option value="essential">Essential</option>
-              </select>
+            <div className="flex flex-1 flex-col justify-between gap-4 p-4">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <MemberStatusBadge status={member.status} />
+                  <TierBadge tier={member.tier} />
+                </div>
+                <div>
+                  <p className="text-base font-semibold text-slate-900">
+                    {member.fullName} &middot; {member.age}
+                  </p>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    {member.occupation} &middot; {member.city}
+                  </p>
+                </div>
+                <p className="text-xs text-slate-500">
+                  {member.email} {member.phone ? `· ${member.phone}` : ""}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80">
+                <select
+                  aria-label="Update member status"
+                  value={member.status}
+                  onChange={(e) =>
+                    updateMember(member.id, {
+                      status: e.target.value as MemberStatus,
+                    })
+                  }
+                  className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
+                >
+                  <option value="available">Available</option>
+                  <option value="active">Active</option>
+                  <option value="paused">Paused</option>
+                  <option value="matched">Matched</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+                <select
+                  aria-label="Update member tier"
+                  value={member.tier}
+                  onChange={(e) =>
+                    updateMember(member.id, {
+                      tier: e.target.value as MatchmakingTier,
+                    })
+                  }
+                  className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
+                >
+                  <option value="bespoke">Bespoke</option>
+                  <option value="premier">Premier</option>
+                  <option value="signature">Signature</option>
+                  <option value="essential">Essential</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
@@ -228,59 +235,56 @@ export function MemberDetailDrawer({
         {/* Tab 1: Overview & Preferences */}
         {activeTab === "overview" ? (
           <div className="space-y-6">
-            {/* Private Photo Strip */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Private Photographs (Signed-URL Access)
-                </h3>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                  <Upload className="h-3.5 w-3.5" />
-                  {uploadingPhoto ? "Uploading..." : "Upload Photo"}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handlePhotoUpload}
-                    disabled={uploadingPhoto}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-              {photoError ? (
-                <p className="text-xs text-rose-600">{photoError}</p>
-              ) : null}
-
-              {member.photos.length === 0 ? (
-                <div className="flex items-center gap-3 rounded-lg border border-dashed border-slate-200 bg-slate-50/50 p-4 text-xs text-slate-500">
-                  <ImagePlus className="h-4 w-4 text-slate-400" />
-                  No private photographs uploaded for this profile yet.
-                </div>
-              ) : (
-                <div className="grid grid-cols-3 gap-3">
-                  {member.photos.map((photo) => (
-                    <div
-                      key={photo.id}
-                      className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={photo.url}
-                        alt={photo.caption ?? member.fullName}
-                        className="h-28 w-full object-cover"
+            {/* Additional Gallery Photos (avoids duplicating primary header portrait) */}
+            {(() => {
+              const additionalPhotos = member.photos.filter((p) => !p.isPrimary);
+              return (
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Gallery Photographs
+                    </h3>
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingPhoto ? "Uploading..." : "Add Photo"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handlePhotoUpload}
+                        disabled={uploadingPhoto}
+                        className="hidden"
                       />
-                      <div className="flex items-center justify-between px-2 py-1 text-[10px] text-slate-500">
-                        <span>{photo.isPrimary ? "Primary" : "Gallery"}</span>
-                        {photo.tierAnalysis ? (
-                          <span className="font-medium text-slate-700">
-                            {photo.tierAnalysis}
-                          </span>
-                        ) : null}
-                      </div>
+                    </label>
+                  </div>
+                  {photoError ? (
+                    <p className="text-xs text-rose-600">{photoError}</p>
+                  ) : null}
+
+                  {additionalPhotos.length > 0 ? (
+                    <div className="grid grid-cols-3 gap-3">
+                      {additionalPhotos.map((photo) => (
+                        <div
+                          key={photo.id}
+                          className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={photo.url}
+                            alt={photo.caption ?? member.fullName}
+                            className="aspect-[4/5] w-full object-cover object-[50%_20%]"
+                          />
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  ) : member.photos.length === 0 ? (
+                    <div className="flex items-center gap-3 rounded-lg border border-dashed border-slate-200 bg-slate-50/50 p-3.5 text-xs text-slate-500">
+                      <ImagePlus className="h-4 w-4 text-slate-400" />
+                      No photographs uploaded for this profile yet.
+                    </div>
+                  ) : null}
                 </div>
-              )}
-            </div>
+              );
+            })()}
 
             {/* Personal Details */}
             <div className="space-y-2">
