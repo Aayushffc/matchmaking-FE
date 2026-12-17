@@ -28,7 +28,7 @@ Add the following variables in **Vercel Project Settings -> Environment Variable
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL (`https://<project-ref>.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase publishable / anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Your Supabase secret / service role key (Server-only, keep secret) |
-| `NEXT_PUBLIC_APP_URL` | Your deployed Vercel URL (`https://your-app.vercel.app`) |
+| `NEXT_PUBLIC_APP_URL` | Your deployed Vercel URL (`https://matchmaking-fe-mu.vercel.app/`) |
 | `NEXT_PUBLIC_REQUIRE_AUTH` | Set to `true` to enforce staff login on workspace routes, or `false` for open review |
 
 ### 3. Configure Supabase Auth Redirect URLs
