@@ -66,7 +66,7 @@ interface PlatformContextValue {
   currentStaff: StaffProfile;
   isAuthenticated: boolean;
   signOut: () => Promise<void>;
-  addMember: (input: CreateMemberInput) => Member;
+  addMember: (input: CreateMemberInput) => Promise<Member>;
   updateMember: (memberId: string, patch: Partial<Member>) => void;
   addMemberNote: (
     memberId: string,
@@ -235,7 +235,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
   }, [state]);
 
   const addMember = useCallback(
-    (input: CreateMemberInput) => {
+    async (input: CreateMemberInput) => {
       const created: Member = {
         ...buildNewMember(input, state.members.length),
         id: crypto.randomUUID(),
@@ -256,7 +256,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
         activityLogs: [activity, ...prev.activityLogs],
       }));
 
-      void syncAction("add_member", { member: created, activity });
+      await syncAction("add_member", { member: created, activity });
       return created;
     },
     [state.members.length],
