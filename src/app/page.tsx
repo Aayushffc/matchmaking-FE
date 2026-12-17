@@ -27,7 +27,7 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-gradient-to-tr from-slate-950/75 via-slate-950/20 to-transparent" />
 
         <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-between px-6 sm:px-10">
-          <header className="flex h-20 items-center justify-between">
+          <header className="relative z-20 flex h-20 items-center justify-between">
             <div className="flex items-center gap-10">
               <Link href="/" className="flex items-center gap-2.5">
                 <div className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-slate-950 text-xs font-semibold">

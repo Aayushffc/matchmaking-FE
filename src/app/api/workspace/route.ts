@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { calculateAge } from "@/lib/utils";
 import type {
   ActivityLog,
@@ -13,7 +14,21 @@ import type {
 
 const BUCKET = "member-photos";
 
+async function requireStaffSession() {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return null;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return user;
+}
+
 export async function GET() {
+  const user = await requireStaffSession();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const admin = createSupabaseAdminClient();
   if (!admin) {
     return NextResponse.json({ schemaReady: false });
@@ -200,6 +215,11 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const user = await requireStaffSession();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const admin = createSupabaseAdminClient();
   if (!admin) {
     return NextResponse.json({ persisted: false });

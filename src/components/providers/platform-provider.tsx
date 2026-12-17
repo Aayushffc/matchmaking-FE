@@ -156,12 +156,27 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
         }
       }
 
+      if (!isAuthed) {
+        if (!active) return;
+        setState((prev) => ({
+          ...prev,
+          members: [],
+          introductions: [],
+          exclusions: [],
+          activityLogs: [],
+          isLoading: false,
+          currentStaff: DEFAULT_STAFF,
+          isAuthenticated: false,
+        }));
+        return;
+      }
+
       try {
         const res = await fetch("/api/workspace", { cache: "no-store" });
         const data = await res.json();
         if (!active) return;
 
-        if (data.schemaReady) {
+        if (res.ok && data.schemaReady) {
           setState((prev) => ({
             ...prev,
             members: data.members ?? [],
@@ -211,8 +226,16 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     }
 
     load();
+
+    const subscription = supabase?.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
+        void load();
+      }
+    }).data.subscription;
+
     return () => {
       active = false;
+      subscription?.unsubscribe();
     };
   }, []);
 
@@ -582,6 +605,10 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     }
     setState((prev) => ({
       ...prev,
+      members: [],
+      introductions: [],
+      exclusions: [],
+      activityLogs: [],
       currentStaff: DEFAULT_STAFF,
       isAuthenticated: false,
     }));

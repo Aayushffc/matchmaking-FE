@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, KeyRound, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,8 +12,13 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 const SEEDED_ADMIN_EMAIL = "admin@concordmatch.com";
 const SEEDED_ADMIN_PASSWORD = "ConcordAdmin2026!";
 
-export default function StaffLoginPage() {
+function StaffLoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get("next");
+  const destination =
+    nextParam && nextParam.startsWith("/") ? nextParam : "/dashboard";
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +32,7 @@ export default function StaffLoginPage() {
     try {
       const supabase = createSupabaseBrowserClient();
       if (!supabase) {
-        router.push("/dashboard");
+        router.push(destination);
         return;
       }
 
@@ -41,7 +46,7 @@ export default function StaffLoginPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push(destination);
       router.refresh();
     } finally {
       setLoading(false);
@@ -65,7 +70,7 @@ export default function StaffLoginPage() {
             Concord Staff Sign In
           </h1>
           <p className="text-xs text-slate-500">
-            Internal portal for matchmakers and administrators
+            Sign in required to access workspace and member dossiers
           </p>
         </div>
 
@@ -130,7 +135,6 @@ export default function StaffLoginPage() {
               </Button>
             </form>
 
-            {/* Seeded Admin Credentials Helper */}
             <div className="rounded-md border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
@@ -153,19 +157,30 @@ export default function StaffLoginPage() {
           </CardContent>
         </Card>
 
-        <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="text-center text-xs text-slate-500">
           <Link
             href="/"
             className="inline-flex items-center gap-1 hover:text-slate-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Home
-          </Link>
-          <Link href="/dashboard" className="hover:text-slate-900">
-            Open Workspace &rarr;
+            Return to Home
           </Link>
         </div>
       </PageTransition>
     </div>
+  );
+}
+
+export default function StaffLoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 text-xs text-slate-500">
+          Loading sign in...
+        </div>
+      }
+    >
+      <StaffLoginForm />
+    </Suspense>
   );
 }

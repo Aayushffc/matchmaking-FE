@@ -2,7 +2,7 @@
 
 import { Suspense, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUpRight,
@@ -98,8 +98,15 @@ function NavFallback() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const { currentStaff, schemaReady, isAuthenticated, signOut } = usePlatform();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  async function handleSignOut() {
+    await signOut();
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
@@ -163,7 +170,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {isAuthenticated ? (
               <button
                 type="button"
-                onClick={() => void signOut()}
+                onClick={() => void handleSignOut()}
                 className="flex items-center justify-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
               >
                 <LogOut className="h-3 w-3" />
