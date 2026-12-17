@@ -1,14 +1,8 @@
 import { calculateAge } from "@/lib/utils";
-import type {
-  MatchmakingTier,
-  Member,
-  MemberNote,
-  MemberStatus,
-} from "@/types/domain";
+import type { Member, MemberNote, MemberStatus } from "@/types/domain";
 
 export interface MemberFilterOptions {
   search?: string;
-  tier?: MatchmakingTier | "all";
   status?: MemberStatus | "all";
   gender?: string | "all";
 }
@@ -20,9 +14,6 @@ export function filterMembers(
   const query = filters.search?.trim().toLowerCase() ?? "";
 
   return members.filter((member) => {
-    if (filters.tier && filters.tier !== "all" && member.tier !== filters.tier) {
-      return false;
-    }
     if (
       filters.status &&
       filters.status !== "all" &&
@@ -41,6 +32,7 @@ export function filterMembers(
 
     return (
       member.fullName.toLowerCase().includes(query) ||
+      member.email.toLowerCase().includes(query) ||
       member.memberCode.toLowerCase().includes(query) ||
       member.city.toLowerCase().includes(query) ||
       member.occupation.toLowerCase().includes(query) ||

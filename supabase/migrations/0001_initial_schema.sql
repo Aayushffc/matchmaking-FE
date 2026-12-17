@@ -1,4 +1,4 @@
--- Aurelia Matchmaking Platform: Initial PostgreSQL Schema
+-- Concord Matchmaking Platform: Initial PostgreSQL Schema
 -- Designed for Supabase PostgreSQL + Authentication + Private Storage
 
 create extension if not exists "pgcrypto";
@@ -10,9 +10,6 @@ exception when duplicate_object then null; end $$;
 
 do $$ begin
   create type public.member_status as enum ('available', 'active', 'paused', 'matched', 'inactive');
-exception when duplicate_object then null; end $$;
-do $$ begin
-  create type public.matchmaking_tier as enum ('bespoke', 'premier', 'signature', 'essential');
 exception when duplicate_object then null; end $$;
 
 do $$ begin
@@ -64,7 +61,6 @@ create table if not exists public.members (
   wants_children text not null default 'open',
   religion text,
   smoking text not null default 'non_smoker',
-  tier public.matchmaking_tier not null default 'signature',
   status public.member_status not null default 'available',
   bio text not null default '',
   interests text[] not null default '{}',
@@ -84,7 +80,6 @@ create table if not exists public.members (
 );
 
 create index if not exists idx_members_status on public.members (status);
-create index if not exists idx_members_tier on public.members (tier);
 create index if not exists idx_members_city on public.members (city);
 create index if not exists idx_members_assigned_matchmaker on public.members (assigned_matchmaker_id);
 
@@ -120,16 +115,14 @@ create index if not exists idx_member_notes_member on public.member_notes (membe
 create table if not exists public.matching_rules (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
-  age_weight integer not null default 20,
-  location_weight integer not null default 20,
-  tier_weight integer not null default 20,
-  interests_weight integer not null default 20,
-  values_weight integer not null default 20,
+  age_weight integer not null default 25,
+  location_weight integer not null default 25,
+  interests_weight integer not null default 25,
+  values_weight integer not null default 25,
   enforce_age_range boolean not null default true,
   enforce_gender_preference boolean not null default true,
   enforce_dealbreakers boolean not null default true,
-  allow_adjacent_tiers boolean not null default true,
-  minimum_score_threshold integer not null default 60,
+  minimum_score_threshold integer not null default 55,
   updated_by uuid references public.staff_profiles (id) on delete set null,
   updated_at timestamptz not null default now()
 );

@@ -4,35 +4,7 @@ import type {
   MatchRecommendation,
   Member,
   PairExclusion,
-  TierCompatibilityMatrix,
 } from "@/types/domain";
-
-export const DEFAULT_TIER_MATRIX: TierCompatibilityMatrix = {
-  bespoke: {
-    bespoke: true,
-    premier: true,
-    signature: false,
-    essential: false,
-  },
-  premier: {
-    bespoke: true,
-    premier: true,
-    signature: true,
-    essential: false,
-  },
-  signature: {
-    bespoke: false,
-    premier: true,
-    signature: true,
-    essential: true,
-  },
-  essential: {
-    bespoke: false,
-    premier: false,
-    signature: true,
-    essential: true,
-  },
-};
 
 export const DEFAULT_EMAIL_TEMPLATES: EmailTemplateConfig[] = [
   {
@@ -65,21 +37,17 @@ export const DEFAULT_MATCHING_RULES: MatchingRulesConfig = {
   id: "default-rules",
   name: "Standard Matchmaking Criteria",
   weights: {
-    age: 20,
-    location: 20,
-    tier: 20,
-    interests: 20,
-    values: 20,
+    age: 25,
+    location: 25,
+    interests: 25,
+    values: 25,
   },
   hardFilters: {
     enforceAgeRange: true,
     enforceGenderPreference: true,
     enforceDealbreakers: true,
-    enforceTierMatrix: true,
   },
-  allowAdjacentTiers: true,
   minimumScoreThreshold: 55,
-  tierMatrix: DEFAULT_TIER_MATRIX,
   emailTemplates: DEFAULT_EMAIL_TEMPLATES,
 };
 
@@ -240,41 +208,15 @@ export function evaluateCompatibility(
     reasons.push(`Same metro area (${member.city})`);
   } else if (checkLocationOverlap(member, candidate)) {
     locationScore = Math.round(rules.weights.location * 0.75);
-    reasons.push(`Location preferences overlap (${member.city} / ${candidate.city})`);
+    reasons.push(
+      `Location preferences overlap (${member.city} / ${candidate.city})`,
+    );
   } else {
     locationScore = Math.round(rules.weights.location * 0.25);
     incompatibilities.push(`Different cities (${member.city} vs. ${candidate.city})`);
   }
 
-  // 5. Tier Compatibility Matrix
-  const tierAllowed = rules.tierMatrix?.[member.tier]?.[candidate.tier] ?? true;
-  const tierCompatibility: MatchRecommendation["tierCompatibility"] =
-    member.tier === candidate.tier
-      ? "Exact Tier Match"
-      : tierAllowed
-        ? "Compatible Tier"
-        : "Restricted Tier";
-
-  let tierScore = 0;
-  if (member.tier === candidate.tier) {
-    tierScore = rules.weights.tier;
-    reasons.push(`Exact ${member.tier} tier alignment`);
-  } else if (tierAllowed) {
-    tierScore = Math.round(rules.weights.tier * 0.8);
-    reasons.push(`Tier compatible (${member.tier} / ${candidate.tier})`);
-  } else {
-    tierScore = Math.round(rules.weights.tier * 0.2);
-    if (rules.hardFilters.enforceTierMatrix) {
-      if (!includeIneligible) return null;
-      eligible = false;
-      exclusionReason = exclusionReason ?? "Hard filter mismatch: tier matrix";
-    }
-    incompatibilities.push(
-      `Restricted tier pairing (${member.tier} & ${candidate.tier})`,
-    );
-  }
-
-  // 6. Shared Interests & Values
+  // 5. Shared Interests & Values
   const candidateInterestSet = new Set(
     candidate.interests.map((i) => i.toLowerCase()),
   );
@@ -308,12 +250,10 @@ export function evaluateCompatibility(
   const totalWeight =
     rules.weights.age +
     rules.weights.location +
-    rules.weights.tier +
     rules.weights.interests +
     rules.weights.values;
 
-  const rawScore =
-    ageScore + locationScore + tierScore + interestsScore + valuesScore;
+  const rawScore = ageScore + locationScore + interestsScore + valuesScore;
   const compatibilityScore =
     totalWeight > 0
       ? Math.min(99, Math.round((rawScore / totalWeight) * 100))
@@ -324,7 +264,6 @@ export function evaluateCompatibility(
   return {
     candidate,
     compatibilityScore,
-    tierCompatibility,
     sharedInterests,
     sharedValues,
     reasons,

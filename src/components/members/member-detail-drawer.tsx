@@ -19,18 +19,12 @@ import {
   Badge,
   IntroductionStatusBadge,
   MemberStatusBadge,
-  TierBadge,
 } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SlideOverDrawer } from "@/components/ui/drawer";
 import { getRecommendationsForMember } from "@/lib/matching/engine";
 import { cn, formatDate, formatDateTime } from "@/lib/utils";
-import type {
-  MatchmakingTier,
-  Member,
-  MemberNote,
-  MemberStatus,
-} from "@/types/domain";
+import type { Member, MemberNote, MemberStatus } from "@/types/domain";
 
 type DrawerTab = "overview" | "matches" | "history";
 
@@ -155,7 +149,6 @@ export function MemberDetailDrawer({
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <MemberStatusBadge status={member.status} />
-                  <TierBadge tier={member.tier} />
                 </div>
                 <div>
                   <p className="text-base font-semibold text-slate-900">
@@ -186,21 +179,6 @@ export function MemberDetailDrawer({
                   <option value="paused">Paused</option>
                   <option value="matched">Matched</option>
                   <option value="inactive">Inactive</option>
-                </select>
-                <select
-                  aria-label="Update member tier"
-                  value={member.tier}
-                  onChange={(e) =>
-                    updateMember(member.id, {
-                      tier: e.target.value as MatchmakingTier,
-                    })
-                  }
-                  className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
-                >
-                  <option value="bespoke">Bespoke</option>
-                  <option value="premier">Premier</option>
-                  <option value="signature">Signature</option>
-                  <option value="essential">Essential</option>
                 </select>
               </div>
             </div>
@@ -391,7 +369,6 @@ export function MemberDetailDrawer({
                             <p className="text-sm font-semibold text-slate-900">
                               {rec.candidate.fullName}
                             </p>
-                            <TierBadge tier={rec.candidate.tier} />
                             {!rec.eligible && rec.exclusionReason ? (
                               <Badge tone="rose">
                                 <Ban className="h-3 w-3" />

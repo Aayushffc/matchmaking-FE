@@ -244,7 +244,7 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
         id: crypto.randomUUID(),
         actionType: "member_added",
         title: `Member added: ${created.fullName}`,
-        description: `Created ${created.tier} profile in ${created.city}.`,
+        description: `Created profile in ${created.city}.`,
         actorName: DEFAULT_STAFF.fullName,
         memberId: created.id,
         createdAt: created.createdAt,

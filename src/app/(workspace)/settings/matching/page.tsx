@@ -17,9 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { PageTransition } from "@/components/ui/motion";
 import { cn } from "@/lib/utils";
-import type { EmailTemplateConfig, MatchmakingTier } from "@/types/domain";
-
-const TIERS: MatchmakingTier[] = ["bespoke", "premier", "signature", "essential"];
+import type { EmailTemplateConfig } from "@/types/domain";
 
 interface HealthStatus {
   configured: boolean;
@@ -45,7 +43,6 @@ export default function MatchingSettingsPage() {
   const totalWeight =
     draft.weights.age +
     draft.weights.location +
-    draft.weights.tier +
     draft.weights.interests +
     draft.weights.values;
 
@@ -95,7 +92,7 @@ export default function MatchingSettingsPage() {
       <PageHeader
         eyebrow="Configuration"
         title="Matching Rules & Email Templates"
-        description="Configure pass/fail eligibility gates, normalized preference weights, tier compatibility matrix, and introduction email templates."
+        description="Configure eligibility gates, preference weights, and introduction email templates."
         actions={
           <div className="flex items-center gap-2">
             {hasUnsavedChanges ? (
@@ -109,7 +106,11 @@ export default function MatchingSettingsPage() {
                 Discard
               </Button>
             ) : null}
-            <Button size="sm" onClick={handleSave} disabled={!hasUnsavedChanges && !savedNotice}>
+            <Button
+              size="sm"
+              onClick={handleSave}
+              disabled={!hasUnsavedChanges && !savedNotice}
+            >
               <Save className="h-3.5 w-3.5" />
               {savedNotice ? "Saved" : "Publish Rules"}
             </Button>
@@ -123,10 +124,10 @@ export default function MatchingSettingsPage() {
           <CardHeader>
             <div>
               <h2 className="text-sm font-semibold text-slate-900">
-                Hard Eligibility Gates (Pass / Fail)
+                Eligibility Gates
               </h2>
               <p className="text-xs text-slate-500">
-                Candidates failing these gates are marked ineligible
+                Core requirements candidates must satisfy
               </p>
             </div>
           </CardHeader>
@@ -141,10 +142,6 @@ export default function MatchingSettingsPage() {
                 [
                   "enforceDealbreakers",
                   "Exclude smoking or family-plan dealbreakers",
-                ],
-                [
-                  "enforceTierMatrix",
-                  "Enforce tier compatibility matrix restrictions",
                 ],
               ] as const
             ).map(([key, label]) => (
@@ -175,7 +172,9 @@ export default function MatchingSettingsPage() {
             <div className="pt-2">
               <div className="flex justify-between text-xs font-medium text-slate-600 mb-1">
                 <span>Minimum Score Threshold</span>
-                <span className="tabular-nums">{draft.minimumScoreThreshold}%</span>
+                <span className="tabular-nums">
+                  {draft.minimumScoreThreshold}%
+                </span>
               </div>
               <input
                 type="range"
@@ -198,10 +197,10 @@ export default function MatchingSettingsPage() {
           <CardHeader>
             <div>
               <h2 className="text-sm font-semibold text-slate-900">
-                Soft Preferences (Weighted Scoring)
+                Preference Weights
               </h2>
               <p className="text-xs text-slate-500">
-                Normalized percentage impact across candidate ranking
+                Relative importance of each factor in compatibility scoring
               </p>
             </div>
             <span className="font-mono text-xs text-slate-500">
@@ -213,7 +212,6 @@ export default function MatchingSettingsPage() {
               [
                 ["age", "Age Range Alignment"],
                 ["location", "Geographic Proximity"],
-                ["tier", "Membership Tier Alignment"],
                 ["interests", "Shared Lifestyle Interests"],
                 ["values", "Core Values Overlap"],
               ] as const
@@ -252,76 +250,6 @@ export default function MatchingSettingsPage() {
           </CardContent>
         </Card>
       </div>
-
-      {/* Tier Compatibility Matrix */}
-      <Card>
-        <CardHeader>
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">
-              Tier Compatibility Matrix
-            </h2>
-            <p className="text-xs text-slate-500">
-              Toggle which membership tiers are eligible to be matched together
-            </p>
-          </div>
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <table className="w-full text-xs border-collapse">
-            <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
-                <th className="py-2 pr-4 text-left font-medium">Member Tier</th>
-                {TIERS.map((colTier) => (
-                  <th
-                    key={colTier}
-                    className="px-3 py-2 text-center font-medium capitalize"
-                  >
-                    {colTier}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {TIERS.map((rowTier) => (
-                <tr key={rowTier}>
-                  <td className="py-2.5 pr-4 font-medium capitalize text-slate-900">
-                    {rowTier}
-                  </td>
-                  {TIERS.map((colTier) => {
-                    const allowed = draft.tierMatrix[rowTier][colTier];
-                    return (
-                      <td key={colTier} className="px-3 py-2.5 text-center">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDraft({
-                              ...draft,
-                              tierMatrix: {
-                                ...draft.tierMatrix,
-                                [rowTier]: {
-                                  ...draft.tierMatrix[rowTier],
-                                  [colTier]: !allowed,
-                                },
-                              },
-                            })
-                          }
-                          className={cn(
-                            "rounded-md border px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors",
-                            allowed
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                              : "border-slate-200 bg-slate-50 text-slate-400",
-                          )}
-                        >
-                          {allowed ? "Allowed" : "Restricted"}
-                        </button>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
 
       {/* Email Templates Editor */}
       <Card>
@@ -439,7 +367,7 @@ export default function MatchingSettingsPage() {
           <div className="flex items-center gap-2">
             <Database className="h-4 w-4 text-slate-600" />
             <h2 className="text-sm font-semibold text-slate-900">
-              Supabase Infrastructure Status
+              Connection Status
             </h2>
           </div>
           <div className="flex items-center gap-2">
@@ -451,11 +379,7 @@ export default function MatchingSettingsPage() {
             ) : (
               <Badge tone="amber">Checking</Badge>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={clearLocalWorkspace}
-            >
+            <Button variant="outline" size="sm" onClick={clearLocalWorkspace}>
               Clear Local Cache
             </Button>
           </div>
@@ -468,23 +392,21 @@ export default function MatchingSettingsPage() {
             </p>
           </div>
           <div className="rounded-md border border-slate-200 bg-slate-50 p-3.5">
-            <p className="text-slate-500">Private Photo Storage</p>
+            <p className="text-slate-500">Photo Storage</p>
             <p className="mt-1 font-semibold text-slate-900">
-              {health?.storageReady
-                ? "member-photos bucket ready"
-                : "Not provisioned"}
+              {health?.storageReady ? "Ready" : "Not provisioned"}
             </p>
           </div>
           <div className="rounded-md border border-slate-200 bg-slate-50 p-3.5">
-            <p className="text-slate-500">PostgreSQL Schema</p>
+            <p className="text-slate-500">Database Schema</p>
             <p className="mt-1 font-semibold text-slate-900 flex items-center gap-1.5">
               {health?.schemaReady ? (
                 <>
                   <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                  Schema Applied
+                  Ready
                 </>
               ) : (
-                "Run 0001_initial_schema.sql in SQL Editor"
+                "Pending migration"
               )}
             </p>
           </div>

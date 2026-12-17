@@ -7,12 +7,6 @@ export type MemberStatus =
   | "matched"
   | "inactive";
 
-export type MatchmakingTier =
-  | "bespoke"
-  | "premier"
-  | "signature"
-  | "essential";
-
 export type IntroductionStatus =
   | "pending"
   | "awaiting_first_response"
@@ -40,7 +34,6 @@ export interface MemberPhoto {
   isPrimary: boolean;
   displayOrder: number;
   caption?: string;
-  tierAnalysis?: string;
   createdAt: string;
 }
 
@@ -86,7 +79,6 @@ export interface Member {
   wantsChildren: "yes" | "no" | "open";
   religion?: string;
   smoking: "non_smoker" | "social" | "smoker";
-  tier: MatchmakingTier;
   status: MemberStatus;
   bio: string;
   interests: string[];
@@ -107,18 +99,12 @@ export interface EmailTemplateConfig {
   body: string;
 }
 
-export type TierCompatibilityMatrix = Record<
-  MatchmakingTier,
-  Record<MatchmakingTier, boolean>
->;
-
 export interface MatchingRulesConfig {
   id: string;
   name: string;
   weights: {
     age: number;
     location: number;
-    tier: number;
     interests: number;
     values: number;
   };
@@ -126,18 +112,14 @@ export interface MatchingRulesConfig {
     enforceAgeRange: boolean;
     enforceGenderPreference: boolean;
     enforceDealbreakers: boolean;
-    enforceTierMatrix: boolean;
   };
-  allowAdjacentTiers: boolean;
   minimumScoreThreshold: number;
-  tierMatrix: TierCompatibilityMatrix;
   emailTemplates: EmailTemplateConfig[];
 }
 
 export interface MatchRecommendation {
   candidate: Member;
   compatibilityScore: number;
-  tierCompatibility: "Exact Tier Match" | "Compatible Tier" | "Restricted Tier";
   sharedInterests: string[];
   sharedValues: string[];
   reasons: string[];

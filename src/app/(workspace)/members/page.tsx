@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { MemberDetailDrawer } from "@/components/members/member-detail-drawer";
 import { usePlatform } from "@/components/providers/platform-provider";
 import { MemberCoverImage } from "@/components/ui/avatar";
-import { MemberStatusBadge, TierBadge } from "@/components/ui/badge";
+import { MemberStatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,7 +18,7 @@ import {
   StaggerItem,
 } from "@/components/ui/motion";
 import { filterMembers } from "@/services/members.service";
-import type { MatchmakingTier, MemberStatus } from "@/types/domain";
+import type { MemberStatus } from "@/types/domain";
 
 function MembersDirectoryWorkspace() {
   const searchParams = useSearchParams();
@@ -28,15 +28,14 @@ function MembersDirectoryWorkspace() {
 
   const { members, isLoading } = usePlatform();
   const [search, setSearch] = useState("");
-  const [tier, setTier] = useState<MatchmakingTier | "all">("all");
   const [status, setStatus] = useState<MemberStatus | "all">(initialStatus);
   const [drawerMemberId, setDrawerMemberId] = useState<string | null>(
     initialMemberId,
   );
 
   const filtered = useMemo(
-    () => filterMembers(members, { search, tier, status }),
-    [members, search, tier, status],
+    () => filterMembers(members, { search, status }),
+    [members, search, status],
   );
 
   const activeMember = members.find((m) => m.id === drawerMemberId) ?? null;
@@ -60,7 +59,7 @@ function MembersDirectoryWorkspace() {
       {/* Compact Filter Bar */}
       <Card className="p-3.5 space-y-3">
         <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
-          <div className="relative md:col-span-6">
+          <div className="relative md:col-span-8">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
@@ -70,7 +69,7 @@ function MembersDirectoryWorkspace() {
               className="w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10"
             />
           </div>
-          <div className="md:col-span-3">
+          <div className="md:col-span-4">
             <select
               value={status}
               onChange={(e) =>
@@ -85,22 +84,6 @@ function MembersDirectoryWorkspace() {
               <option value="paused">Paused</option>
               <option value="matched">Matched</option>
               <option value="inactive">Inactive</option>
-            </select>
-          </div>
-          <div className="md:col-span-3">
-            <select
-              value={tier}
-              onChange={(e) =>
-                setTier(e.target.value as MatchmakingTier | "all")
-              }
-              aria-label="Filter by tier"
-              className="w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm"
-            >
-              <option value="all">All Tiers</option>
-              <option value="bespoke">Bespoke</option>
-              <option value="premier">Premier</option>
-              <option value="signature">Signature</option>
-              <option value="essential">Essential</option>
             </select>
           </div>
         </div>
@@ -120,12 +103,11 @@ function MembersDirectoryWorkspace() {
             >
               Available + Ready to Match
             </button>
-            {status !== "all" || tier !== "all" || search !== "" ? (
+            {status !== "all" || search !== "" ? (
               <button
                 type="button"
                 onClick={() => {
                   setStatus("all");
-                  setTier("all");
                   setSearch("");
                 }}
                 className="px-2 py-1 text-slate-500 hover:text-slate-900 cursor-pointer"
@@ -156,7 +138,7 @@ function MembersDirectoryWorkspace() {
           description={
             members.length === 0
               ? "Add your first member profile to begin evaluating compatibility and managing introductions."
-              : "Adjust your search query or clear status and tier filters."
+              : "Adjust your search query or clear status filters."
           }
           action={
             members.length === 0 ? (
@@ -184,11 +166,8 @@ function MembersDirectoryWorkspace() {
                     photos={member.photos}
                     className="transition-transform duration-300 group-hover:scale-[1.02]"
                   />
-                  <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                  <div className="absolute top-2.5 left-2.5">
                     <MemberStatusBadge status={member.status} />
-                  </div>
-                  <div className="absolute top-2.5 right-2.5">
-                    <TierBadge tier={member.tier} />
                   </div>
                 </div>
 

@@ -9,7 +9,7 @@ import { usePlatform } from "@/components/providers/platform-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageTransition } from "@/components/ui/motion";
-import type { MatchmakingTier, MemberStatus } from "@/types/domain";
+import type { MemberStatus } from "@/types/domain";
 
 interface StagedPhoto {
   id: string;
@@ -39,7 +39,6 @@ export default function NewMemberPage() {
   const [smoking, setSmoking] = useState<"non_smoker" | "social" | "smoker">(
     "non_smoker",
   );
-  const [tier, setTier] = useState<MatchmakingTier>("signature");
   const [status, setStatus] = useState<MemberStatus>("available");
   const [bio, setBio] = useState("");
   const [interestsRaw, setInterestsRaw] = useState("");
@@ -109,7 +108,6 @@ export default function NewMemberPage() {
         hasChildren: false,
         wantsChildren,
         smoking,
-        tier,
         status,
         bio: bio.trim(),
         interests: interestsRaw
@@ -393,21 +391,6 @@ export default function NewMemberPage() {
                   onChange={(e) => setEducation(e.target.value)}
                   className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
-                  Matchmaking Tier
-                </label>
-                <select
-                  value={tier}
-                  onChange={(e) => setTier(e.target.value as MatchmakingTier)}
-                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="bespoke">Bespoke</option>
-                  <option value="premier">Premier</option>
-                  <option value="signature">Signature</option>
-                  <option value="essential">Essential</option>
-                </select>
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">

@@ -18,7 +18,6 @@ import {
 import { PageHeader } from "@/components/layout/page-header";
 import { usePlatform } from "@/components/providers/platform-provider";
 import { MemberCoverImage } from "@/components/ui/avatar";
-import { TierBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -45,7 +44,7 @@ function PortraitPairCard({
 
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-slate-950/25" />
 
-      {/* Top Overlay Badges */}
+      {/* Top Overlay Badge */}
       <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
         <span
           className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
@@ -56,7 +55,6 @@ function PortraitPairCard({
         >
           {roleLabel}
         </span>
-        <TierBadge tier={member.tier} />
       </div>
 
       {/* Bottom Overlay Details */}

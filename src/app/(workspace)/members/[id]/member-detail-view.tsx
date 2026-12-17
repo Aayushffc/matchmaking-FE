@@ -9,7 +9,6 @@ import {
   Badge,
   IntroductionStatusBadge,
   MemberStatusBadge,
-  TierBadge,
 } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -84,7 +83,6 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
               />
               <div className="space-y-1.5">
                 <div className="flex flex-wrap gap-1.5">
-                  <TierBadge tier={member.tier} />
                   <MemberStatusBadge status={member.status} />
                 </div>
                 <p className="flex items-center gap-1 text-xs text-slate-500">

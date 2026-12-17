@@ -114,7 +114,6 @@ export async function GET() {
     wantsChildren: row.wants_children as Member["wantsChildren"],
     religion: row.religion ?? undefined,
     smoking: row.smoking as Member["smoking"],
-    tier: row.tier,
     status: row.status,
     bio: row.bio,
     interests: row.interests ?? [],
@@ -233,7 +232,6 @@ export async function POST(request: NextRequest) {
         has_children: m.hasChildren,
         wants_children: m.wantsChildren,
         smoking: m.smoking,
-        tier: m.tier,
         status: m.status,
         bio: m.bio,
         interests: m.interests,
@@ -270,7 +268,6 @@ export async function POST(request: NextRequest) {
       const dbPatch: Record<string, unknown> = {};
       if (patch.fullName !== undefined) dbPatch.full_name = patch.fullName;
       if (patch.status !== undefined) dbPatch.status = patch.status;
-      if (patch.tier !== undefined) dbPatch.tier = patch.tier;
       if (patch.city !== undefined) dbPatch.city = patch.city;
       if (patch.occupation !== undefined) dbPatch.occupation = patch.occupation;
       if (patch.bio !== undefined) dbPatch.bio = patch.bio;

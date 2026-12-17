@@ -51,7 +51,6 @@ const SAMPLE_MEMBERS = [
     has_children: false,
     wants_children: "yes",
     smoking: "non_smoker",
-    tier: "bespoke",
     status: "available",
     bio: "Architectural designer leading cultural and residential commissions in Manhattan. Enjoys chamber music, alpine hiking, and unhurried Sunday dinners.",
     interests: [
@@ -95,7 +94,6 @@ const SAMPLE_MEMBERS = [
     has_children: false,
     wants_children: "yes",
     smoking: "non_smoker",
-    tier: "bespoke",
     status: "available",
     bio: "Climate-tech investor who spends weekends sailing Long Island Sound or exploring modern sculpture galleries. Looking for a grounded partner to build a family with.",
     interests: [
@@ -139,7 +137,6 @@ const SAMPLE_MEMBERS = [
     has_children: false,
     wants_children: "open",
     smoking: "non_smoker",
-    tier: "premier",
     status: "active",
     bio: "Design leader balancing hardware innovation with weekend ceramics and coastal trail runs in Marin. Appreciates dry humor, curiosity, and kindness.",
     interests: [
@@ -183,7 +180,6 @@ const SAMPLE_MEMBERS = [
     has_children: false,
     wants_children: "yes",
     smoking: "non_smoker",
-    tier: "premier",
     status: "available",
     bio: "Academic physician originally from Stockholm. Plays cello in a chamber quartet, cooks Nordic-Mediterranean fusion, and runs Central Park every morning.",
     interests: [
@@ -227,7 +223,6 @@ const SAMPLE_MEMBERS = [
     has_children: false,
     wants_children: "yes",
     smoking: "non_smoker",
-    tier: "bespoke",
     status: "available",
     bio: "Media and IP attorney with a fondness for indie cinema, modern art museums, and weekend tennis matches in Brooklyn.",
     interests: [
@@ -271,7 +266,6 @@ const SAMPLE_MEMBERS = [
     has_children: false,
     wants_children: "yes",
     smoking: "non_smoker",
-    tier: "signature",
     status: "available",
     bio: "Built a supply chain analytics platform over the past eight years. Grounded, family-first, enjoys architectural boat tours, tennis, and live jazz.",
     interests: [
@@ -327,7 +321,7 @@ const SAMPLE_INTRODUCTIONS = [
     second_member_id: "11111111-1111-4111-8111-111111111002",
     compatibility_score: 94,
     compatibility_summary:
-      "Matches age & location filter; exact Bespoke tier alignment; shared interests in Architecture & Design and Contemporary Art.",
+      "Matches age & location filter; shared interests in Architecture & Design and Contemporary Art.",
     status: "awaiting_first_response",
     first_member_notified_of_decline: false,
     matchmaker_notified_of_acceptance: false,
@@ -353,7 +347,7 @@ const SAMPLE_INTRODUCTIONS = [
     second_member_id: "11111111-1111-4111-8111-111111111004",
     compatibility_score: 86,
     compatibility_summary:
-      "Exact Premier tier alignment; strong overlap in active lifestyle and intellectual curiosity.",
+      "Strong overlap in active lifestyle and intellectual curiosity.",
     status: "mutually_accepted",
     first_member_response: "yes",
     first_member_responded_at: new Date(Date.now() - 72 * 3600 * 1000).toISOString(),

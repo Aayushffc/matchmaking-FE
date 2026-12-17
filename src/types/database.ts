@@ -1,6 +1,5 @@
 import type {
   IntroductionStatus,
-  MatchmakingTier,
   MemberResponse,
   MemberStatus,
   StaffRole,
@@ -55,7 +54,6 @@ export interface Database {
           wants_children: string;
           religion: string | null;
           smoking: string;
-          tier: MatchmakingTier;
           status: MemberStatus;
           bio: string;
           interests: string[];

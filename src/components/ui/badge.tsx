@@ -1,10 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import type {
-  IntroductionStatus,
-  MatchmakingTier,
-  MemberStatus,
-} from "@/types/domain";
+import type { IntroductionStatus, MemberStatus } from "@/types/domain";
 
 type BadgeTone =
   | "neutral"
@@ -58,18 +54,6 @@ const MEMBER_STATUS_MAP: Record<
 
 export function MemberStatusBadge({ status }: { status: MemberStatus }) {
   const cfg = MEMBER_STATUS_MAP[status];
-  return <Badge tone={cfg.tone}>{cfg.label}</Badge>;
-}
-
-const TIER_MAP: Record<MatchmakingTier, { label: string; tone: BadgeTone }> = {
-  bespoke: { label: "Bespoke", tone: "violet" },
-  premier: { label: "Premier", tone: "blue" },
-  signature: { label: "Signature", tone: "neutral" },
-  essential: { label: "Essential", tone: "neutral" },
-};
-
-export function TierBadge({ tier }: { tier: MatchmakingTier }) {
-  const cfg = TIER_MAP[tier];
   return <Badge tone={cfg.tone}>{cfg.label}</Badge>;
 }
 
